@@ -12,7 +12,10 @@ import numpy as np
 # CONFIGURATION
 # =====================================
 
-ESP32_URL = "http://10.202.149.119/capture"
+ESP32_URL = os.environ.get(
+    "CAMERA_CAPTURE_URL",
+    "http://10.202.149.119/capture"
+)
 
 DATASET_DIR = "dataset"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
@@ -24,6 +27,7 @@ CLASSES = {
     "4": "kertas",
     "5": "baterai",
     "6": "komponen",
+    "7": "background"
 }
 
 
