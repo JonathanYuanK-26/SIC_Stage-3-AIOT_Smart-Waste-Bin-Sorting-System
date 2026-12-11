@@ -1,131 +1,199 @@
 
-import cv2
 import os
+import urllib.error
+import urllib.request
+import winsound
 from datetime import datetime
+
+import cv2
+import numpy as np
 
 # =====================================
 # CONFIGURATION
 # =====================================
 
-ESP32_URL = "http://192.168.1.18/capture"
+ESP32_URL = "http://10.202.149.119/capture"
 
 DATASET_DIR = "dataset"
+IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
 
 CLASSES = {
     "1": "daun",
-    "2": "kulit_buah",
-    "3": "tutup_botol",
-    "4": "plastik_kresek",
-    "5": "botol_plastik",
-    "6": "kertas",
-    "7": "kaleng",
-    "8": "baterai",
-    "9": "unknown",
+    "2": "tutup_botol",
+    "3": "plastik_kresek",
+    "4": "kertas",
+    "5": "baterai",
+    "6": "komponen",
 }
 
-# =====================================
-# CREATE DATASET FOLDERS
-# =====================================
 
-for class_name in CLASSES.values():
+def read_camera_frame():
+    with urllib.request.urlopen(ESP32_URL, timeout=5) as response:
+        image_bytes = response.read()
+
+    frame = cv2.imdecode(
+        np.frombuffer(image_bytes, dtype=np.uint8),
+        cv2.IMREAD_COLOR
+    )
+
+    if frame is None:
+        raise ValueError("ESP32-CAM returned an invalid JPEG image.")
+
+    return frame
+
+
+def count_category_images(class_name):
     folder = os.path.join(DATASET_DIR, class_name)
-    os.makedirs(folder, exist_ok=True)
+    with os.scandir(folder) as entries:
+        return sum(
+            1
+            for entry in entries
+            if entry.is_file()
+            and os.path.splitext(entry.name)[1].lower() in IMAGE_EXTENSIONS
+        )
 
-# =====================================
-# CONNECT TO ESP32-CAM
-# =====================================
 
-print("Connecting to ESP32-CAM...")
+def get_dataset_counts():
+    return {
+        class_name: count_category_images(class_name)
+        for class_name in CLASSES.values()
+    }
 
-cap = cv2.VideoCapture(ESP32_URL)
 
-if not cap.isOpened():
-    print("ERROR: Cannot connect to ESP32-CAM")
-    print("Check ESP32 IP address and stream URL.")
-    exit()
+def print_dataset_counts(counts):
+    print("\nSaved images by category:")
+    for class_name in CLASSES.values():
+        print(f"{class_name}: {counts[class_name]}")
 
-print("Connected successfully!")
+
+def play_save_sound():
+    try:
+        winsound.Beep(1000, 250)
+        winsound.Beep(1500, 350)
+    except RuntimeError as error:
+        print(f"WARNING: Could not play save sound: {error}")
+
 
 # =====================================
 # MAIN PROGRAM
 # =====================================
 
-selected_class = None
+def main():
+    for class_name in CLASSES.values():
+        folder = os.path.join(DATASET_DIR, class_name)
+        os.makedirs(folder, exist_ok=True)
 
-print("\n========== DATASET CAPTURE ==========")
+    image_counts = get_dataset_counts()
+    print_dataset_counts(image_counts)
 
-for key, class_name in CLASSES.items():
-    print(f"{key} : {class_name}")
+    selected_class = None
+    frame = None
 
-print("S : Save image")
-print("Q : Quit")
+    print("\n========== DATASET CAPTURE ==========")
 
-print("=====================================\n")
+    for key, class_name in CLASSES.items():
+        print(f"{key} : {class_name}")
 
-while True:
+    print("S : Capture and save image")
+    print("Q : Quit")
+    print("The camera is accessed only when S is pressed.")
 
-    ret, frame = cap.read()
+    print("=====================================\n")
 
-    if not ret:
-        print("Failed to read camera frame")
-        continue
+    try:
+        while True:
+            display = frame.copy() if frame is not None else np.zeros(
+                (480, 640, 3),
+                dtype=np.uint8
+            )
 
-    display = frame.copy()
+            if selected_class is not None:
+                cv2.putText(
+                    display,
+                    f"CLASS: {selected_class}",
+                    (10, 30),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.8,
+                    (0, 255, 0),
+                    2
+                )
+                cv2.putText(
+                    display,
+                    f"SAVED: {image_counts[selected_class]}",
+                    (10, 55),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.6,
+                    (0, 255, 0),
+                    2
+                )
 
-    # Display selected class
-    if selected_class is not None:
+            prompt = (
+                "Press S to capture another image"
+                if frame is not None
+                else "Press S to capture an image"
+            )
+            cv2.putText(
+                display,
+                prompt,
+                (10, 85),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (255, 255, 255),
+                2
+            )
 
-        cv2.putText(
-            display,
-            f"CLASS: {selected_class}",
-            (10, 30),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.8,
-            (0, 255, 0),
-            2
-        )
+            cv2.imshow("Waste Dataset Capture", display)
 
-    cv2.imshow("Waste Dataset Capture", display)
+            key = cv2.waitKey(50) & 0xFF
 
-    key = cv2.waitKey(1) & 0xFF
+            if key == ord("q"):
+                break
 
-    # Select class
-    if chr(key) in CLASSES:
-        selected_class = CLASSES[chr(key)]
-        print("Selected class:", selected_class)
+            if chr(key) in CLASSES:
+                selected_class = CLASSES[chr(key)]
+                print(
+                    "Selected class:",
+                    selected_class,
+                    f"({image_counts[selected_class]} images)"
+                )
+                continue
 
-    # Save image
-    elif key == ord("s"):
+            if key != ord("s"):
+                continue
 
-        if selected_class is None:
-            print("Select a class first!")
-            continue
+            if selected_class is None:
+                print("Select a class first!")
+                continue
 
-        timestamp = datetime.now().strftime(
-            "%Y%m%d_%H%M%S_%f"
-        )
+            try:
+                frame = read_camera_frame()
+            except (urllib.error.URLError, TimeoutError, ValueError) as error:
+                print(f"ERROR: Failed to capture frame from ESP32-CAM: {error}")
+                print("Press S to retry or Q to quit.")
+                continue
 
-        filename = f"{selected_class}_{timestamp}.jpg"
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+            filename = f"{selected_class}_{timestamp}.jpg"
+            save_path = os.path.join(
+                DATASET_DIR,
+                selected_class,
+                filename
+            )
 
-        save_path = os.path.join(
-            DATASET_DIR,
-            selected_class,
-            filename
-        )
+            if not cv2.imwrite(save_path, frame):
+                print("ERROR: Failed to save image:", save_path)
+                continue
 
-        cv2.imwrite(save_path, frame)
+            play_save_sound()
+            image_counts = get_dataset_counts()
+            print("Image saved:", save_path)
+            print_dataset_counts(image_counts)
 
-        print("Image saved:", save_path)
+    finally:
+        cv2.destroyAllWindows()
 
-    # Quit
-    elif key == ord("q"):
-        break
+    print("Dataset capture finished.")
 
-# =====================================
-# CLEANUP
-# =====================================
 
-cap.release()
-cv2.destroyAllWindows()
-
-print("Dataset capture finished.")
+if __name__ == "__main__":
+    main()
