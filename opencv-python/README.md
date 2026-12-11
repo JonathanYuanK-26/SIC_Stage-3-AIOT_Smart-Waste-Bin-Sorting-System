@@ -24,3 +24,23 @@ The model runs on the PC in this Python program, not on the ESP32-CAM. If
 `:81/stream` is reset but `/capture` works, check the ESP32 Serial Monitor for
 `Camera capture failed` or `Send frame failed`. Confirm the camera's current IP
 from the serial output and that the PC and camera are on the same Wi-Fi.
+
+## 2-way Serial Handshake with ESP32 (`Firmware/Firmware.ino`)
+
+To synchronize sorting with the conveyor IR sensor and pan-tilt servo, pass the
+ESP32 COM port with `--serial-port` (or set `SERIAL_PORT`):
+
+```powershell
+python opencv-python\realtime-detection.py --url http://<camera-ip>:81/stream --serial-port COM3
+```
+
+Handshake flow (`115200` baud by default, configurable via `--baudrate` and
+`--scan-timeout`):
+
+1. IR sensor detects waste -> conveyor runs 2.5 s -> relay turns off -> ESP32
+   prints `SCAN`.
+2. `realtime-detection.py` switches to `SCANNING`, confirms 2 consecutive
+   matching frames, and sends `'1'` (`Organik`), `'2'` (`Anorganik`), or `'3'`
+   (`Lainnya` / Elektronik).
+3. ESP32 executes `siklusBuang(...)` and prints `DONE`, returning the PC script
+   to `IDLE`.
