@@ -1,7 +1,7 @@
 
 # Edge Impulse library for SIC_Stage 3 AIOT_Smart Waste Bin Sorting System
 
-This is a C++ library that lets you run the impulse for "SIC_Stage 3 AIOT_Smart Waste Bin Sorting System" (https://studio.edgeimpulse.com/studio/1189857) on any device. It consists of the Edge Impulse inferencing SDK - with implementations of both processing and learning blocks - and your model. You will need to include this library in your project to run your impulse locally.
+This is a C++ library that lets you run the impulse for "SIC_Stage 3 AIOT_Smart Waste Bin Sorting System" (https://studio.edgeimpulse.com/studio/1190584) on any device. It consists of the Edge Impulse inferencing SDK - with implementations of both processing and learning blocks - and your model. You will need to include this library in your project to run your impulse locally.
 
 ## Getting Started
 

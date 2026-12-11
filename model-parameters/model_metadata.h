@@ -85,11 +85,11 @@
 #define EI_CLASSIFIER_DATATYPE_UINT8             3
 #define EI_CLASSIFIER_DATATYPE_INT8              9
 
-#define EI_CLASSIFIER_PROJECT_ID                 1189857
+#define EI_CLASSIFIER_PROJECT_ID                 1190584
 #define EI_CLASSIFIER_PROJECT_OWNER              "v1mo"
 #define EI_CLASSIFIER_PROJECT_NAME               "SIC_Stage 3 AIOT_Smart Waste Bin Sorting System"
 #define EI_CLASSIFIER_PROJECT_DEPLOY_VERSION     1
-#define EI_CLASSIFIER_NN_INPUT_FRAME_SIZE        9216
+#define EI_CLASSIFIER_NN_INPUT_FRAME_SIZE        27648
 #define EI_CLASSIFIER_RAW_SAMPLE_COUNT           9216 // note a sample is 1 value from EVERY channel
 #define EI_CLASSIFIER_RAW_SAMPLES_PER_FRAME      1 // aka total number of input axes/channels
 #define EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE       (EI_CLASSIFIER_RAW_SAMPLE_COUNT * EI_CLASSIFIER_RAW_SAMPLES_PER_FRAME)
@@ -98,8 +98,8 @@
 #define EI_CLASSIFIER_RESIZE_MODE                EI_CLASSIFIER_RESIZE_FIT_SHORTEST
 #define EI_CLASSIFIER_INPUT_FRAMES               1
 #define EI_CLASSIFIER_INTERVAL_MS                1
-#define EI_CLASSIFIER_NN_OUTPUT_COUNT            864
-#define EI_CLASSIFIER_LABEL_COUNT                5
+#define EI_CLASSIFIER_NN_OUTPUT_COUNT            720
+#define EI_CLASSIFIER_LABEL_COUNT                4
 #define EI_CLASSIFIER_SINGLE_FEATURE_INPUT       1
 #define EI_CLASSIFIER_FREQUENCY                  0
 #define EI_CLASSIFIER_SENSOR                     EI_CLASSIFIER_SENSOR_CAMERA

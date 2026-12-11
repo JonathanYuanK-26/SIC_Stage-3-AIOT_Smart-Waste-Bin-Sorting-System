@@ -29,8 +29,8 @@
  * permissions, disclaimers and limitations under the License.
  */
 
-#ifndef _EI_CLASSIFIER_TFLITE_LEARN_1189857_6_H_
-#define _EI_CLASSIFIER_TFLITE_LEARN_1189857_6_H_
+#ifndef _EI_CLASSIFIER_TFLITE_LEARN_1190584_4_H_
+#define _EI_CLASSIFIER_TFLITE_LEARN_1190584_4_H_
 
 // NOTE: As of February 2025 we've changed the default way to include binary model files.
 // Instead of embedding the file as as a byte array in this file, we now use INCBIN instead;
@@ -51,13 +51,13 @@
 
 #include "edge-impulse-sdk/third_party/incbin/incbin.h"
 
-#define EI_CLASSIFIER_TFLITE_LEARN_1189857_6_ARENA_SIZE     672812
-const size_t tflite_learn_1189857_6_arena_size = 672812;
+#define EI_CLASSIFIER_TFLITE_LEARN_1190584_4_ARENA_SIZE     672812
+const size_t tflite_learn_1190584_4_arena_size = 672812;
 
-INCBIN(incbin_tflite_learn_1189857_6, "tflite-model/tflite_learn_1189857_6.tflite");
+INCBIN(incbin_tflite_learn_1190584_4, "tflite-model/tflite_learn_1190584_4.tflite");
 
-const unsigned char *tflite_learn_1189857_6 = gincbin_tflite_learn_1189857_6_data;
-unsigned int tflite_learn_1189857_6_len = gincbin_tflite_learn_1189857_6_size;
+const unsigned char *tflite_learn_1190584_4 = gincbin_tflite_learn_1190584_4_data;
+unsigned int tflite_learn_1190584_4_len = gincbin_tflite_learn_1190584_4_size;
 
-#endif // _EI_CLASSIFIER_TFLITE_LEARN_1189857_6_H_
+#endif // _EI_CLASSIFIER_TFLITE_LEARN_1190584_4_H_
 
